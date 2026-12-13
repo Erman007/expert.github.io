@@ -60,6 +60,14 @@ drop policy if exists "managers delete" on public.applications;
 create policy "managers delete" on public.applications
   for delete to authenticated using (public.is_manager());
 
+-- Доступ через Data API (нужен, если при создании проекта не включено
+-- «Автоматическое предоставление доступа к новым таблицам»). Права всё равно ограничены политиками выше.
+grant usage on schema public to anon, authenticated;
+grant insert on public.applications to anon;
+grant select, insert, update, delete on public.applications to authenticated;
+grant select on public.managers to authenticated;
+grant execute on function public.is_manager() to anon, authenticated;
+
 -- После того как создадите пользователя в Authentication → Users,
 -- сделайте его менеджером (подставьте его e-mail):
 -- insert into public.managers (user_id, name)
