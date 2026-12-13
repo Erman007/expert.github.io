@@ -40,11 +40,8 @@ drop policy if exists "manager reads self" on public.managers;
 create policy "manager reads self" on public.managers
   for select to authenticated using (user_id = auth.uid());
 
--- Посетитель сайта может только ОТПРАВИТЬ заявку: без чтения, правки и удаления.
+-- Заявки создают только менеджеры. Посетители сайта не имеют доступа к таблице.
 drop policy if exists "site can submit" on public.applications;
-create policy "site can submit" on public.applications
-  for insert to anon
-  with check (source = 'site' and consent and banks = '[]'::jsonb);
 
 -- Менеджеры работают со всеми заявками.
 drop policy if exists "managers read" on public.applications;
@@ -63,7 +60,7 @@ create policy "managers delete" on public.applications
 -- Доступ через Data API (нужен, если при создании проекта не включено
 -- «Автоматическое предоставление доступа к новым таблицам»). Права всё равно ограничены политиками выше.
 grant usage on schema public to anon, authenticated;
-grant insert on public.applications to anon;
+revoke all on public.applications from anon;
 grant select, insert, update, delete on public.applications to authenticated;
 grant select on public.managers to authenticated;
 grant execute on function public.is_manager() to anon, authenticated;

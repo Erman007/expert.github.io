@@ -84,7 +84,6 @@ input,select{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid v
 .note{font-size:13px;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-pre.msg{white-space:pre-wrap;background:var(--row);border-radius:12px;padding:14px;font:14px/1.5 Inter,sans-serif;margin:0}
 @media(max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.list .app{grid-template-columns:minmax(0,1fr) auto}.list .app .hm{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -203,8 +202,8 @@ const rows=a.banks.map((b,i)=>[b,i]).filter(([b])=>filt==='all'||b.status===filt
 V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</button> / ${esc(a.car)}</div>
 <h1>${esc(a.car)} — ${kzt(a.price)}</h1>
 <div class="meta"><span>ID заявки <b>${esc(a.code)}</b></span><span>Клиент <b>${esc(a.client)}</b></span><span>Создана <b>${esc(a.date)}</b></span><span>Отправлено в <b>${sent(a)} банков и МФО</b></span></div>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-t="banks" aria-selected="${tab==='banks'}">Ответы банков</button><button type="button" role="tab" data-t="info" aria-selected="${tab==='info'}">Данные заявки</button><button type="button" role="tab" data-t="msg" aria-selected="${tab==='msg'}">Ответ клиенту</button></div>
-${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взносе клиента · ${esc(bb.name)}</span><br><b>${kzt(payOf(bb))}/мес</b> <span>· ${String(bb.rate).replace('.',',')}% · ${bb.term} мес · взнос ${kzt(+bb.down)}</span></div><button class="btn" type="button" data-t="msg">Отправить клиенту</button></div>`:''}
+<div class="tabs" role="tablist"><button type="button" role="tab" data-t="banks" aria-selected="${tab==='banks'}">Ответы банков</button><button type="button" role="tab" data-t="info" aria-selected="${tab==='info'}">Данные заявки</button></div>
+${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взносе клиента · ${esc(bb.name)}</span><br><b>${kzt(payOf(bb))}/мес</b> <span>· ${String(bb.rate).replace('.',',')}% · ${bb.term} мес · взнос ${kzt(+bb.down)}</span></div></div>`:''}
 <div class="card"><div class="bar"><div class="chips">${[['all','Все',a.banks.length],['ok','Одобрено',c.ok],['wait','На рассмотрении',c.wait],['no','Отказано',c.no]].map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${t} · ${n}</button>`).join('')}</div>
 <button class="lnk" type="button" id="allWait">Отметить «отправлено во все»</button></div>
 <div class="scroll"><table><thead><tr><th>Банк</th><th>Статус</th><th>Сумма кредита</th><th>Первонач. взнос</th><th>Срок</th><th>Ставка</th><th>Ежемес. платёж</th><th></th></tr></thead>
@@ -212,16 +211,7 @@ ${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взн�
 :tab==='info'?`<div class="card"><div class="dl">
 ${[['Клиент',a.client],['Телефон',a.phone],['Доход в месяц',a.income?kzt(+a.income):'—'],['Место работы',a.job||'—'],['Автомобиль',a.car],['Стоимость',kzt(a.price)],['Первоначальный взнос',kzt(a.down)],['Сумма кредита',kzt(a.price-a.down)],['Желаемый срок',a.term+' мес'],['Источник',a.source==='site'?'Заявка с сайта':'Создана менеджером'],['Комментарий',a.note||'—']].map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}
 </div><div class="bar" style="margin:16px 0 0"><span></span><button class="btn s" type="button" id="del">Удалить заявку</button></div></div>`
-:`<div class="card form"><p class="note" style="margin:0">Текст с одобренными вариантами. Скопируйте или откройте WhatsApp клиента.</p><pre class="msg" id="msg">${esc(msg(a))}</pre>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="copy">Скопировать</button><a class="btn s" href="https://wa.me/${a.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg(a))}">Открыть WhatsApp клиента</a></div></div>`}`;
-}
-function msg(a){
-const ok=ranked(a);
-const wait=a.banks.filter(b=>b.status==='wait').length;
-let t=`Здравствуйте, ${a.client}! Это Эксперт Авто, Тараз.\nПо заявке на ${a.car} (${kzt(a.price)}) есть ответы банков:\n\n`;
-t+=ok.length?ok.map((b,i)=>`${i+1}. ${b.name}: ${kzt(payOf(b))}/мес, ${b.term} мес, ставка ${String(b.rate).replace('.',',')}%, взнос ${kzt(+b.down)}${b.promo?` (${b.promo})`:''}`).join('\n'):'Одобрений пока нет.';
-if(wait)t+=`\n\nЕщё ${wait} банк(а) рассматривают заявку — сообщим, как ответят.`;
-return t+'\n\nЖдём вас: ул. Аль-Фараби 1А, 09:00–19:00. Тел. +7 777 309 0017';
+:''}`;
 }
 
 function newForm(){
@@ -254,7 +244,6 @@ else if(t.dataset.t){tab=t.dataset.t;open=-1;render()}
 else if(t.dataset.f){filt=t.dataset.f;render()}
 else if(t.dataset.e!==undefined){const i=+t.dataset.e;open=open===i?-1:i;render();if(open>=0)V.querySelector('.ef select')?.focus()}
 else if(t.id==='allWait'){data[cur].banks.forEach(b=>{if(b.status==='none')b.status='wait'});save(data[cur]);render();toast('Все банки — «На рассмотрении»')}
-else if(t.id==='copy'){navigator.clipboard?.writeText(msg(data[cur])).then(()=>toast('Скопировано'),()=>toast('Выделите текст и скопируйте вручную'))}
 else if(t.id==='del'){if(t.dataset.sure){remove(cur).then(ok=>{if(ok){cur=null;go('list');toast('Заявка удалена')}})}else{t.dataset.sure=1;t.textContent='Точно удалить? Нажмите ещё раз'}}
 else if(t.id==='reset'){data=demo();save();render();toast('Демо-данные восстановлены')}
 else if(t.id==='refresh'){load().then(()=>{render();toast('Обновлено')})}
