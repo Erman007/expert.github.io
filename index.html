@@ -367,7 +367,6 @@ $('cars').addEventListener('click',e=>{const x=e.target.closest('button[data-id]
 const name=`${c.b} ${c.m}, ${c.y}`;
 $('dlgIn').innerHTML=`${card(c)}<div class="txt"><h3 style="margin:0;font-size:20px">${c.b} ${c.m}, ${c.y}</h3>
 <p style="margin:0;color:var(--soft)">${c.t}, ${c.e} л, ${c.g}${c.km?`, пробег ${num(c.km)} км`:''}. Посмотреть можно на площадке: г. Тараз, ул. Аль-Фараби 1А, с 09:00 до 19:00.</p>
-<p style="margin:0;color:var(--soft)">Цена индивидуальная — зависит от способа оплаты, кредита и трейд-ина. Напишите нам, менеджер назовёт цену для вас.</p>
 <a class="btn" href="${wa(c)}">Узнать цену в WhatsApp</a>
 <a class="btn w" style="box-shadow:inset 0 0 0 2px var(--line)" href="#request" id="go">Рассчитать кредит</a></div>`;
 $('dlg').showModal();
