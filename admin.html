@@ -92,12 +92,14 @@ pre.msg{white-space:pre-wrap;background:var(--row);border-radius:12px;padding:14
 <body>
 <header><div class="in">
 <div class="brand"><i>EXPERT</i>Кабинет заявок</div>
+<span id="who" style="color:#c9d1f3;font-size:14px"></span>
 <button class="btn g" type="button" id="toList">Все заявки</button>
 <button class="btn" type="button" id="toNew">+ Новая заявка</button>
+<button class="btn g" type="button" id="out" hidden>Выйти</button>
 </div></header>
 <main id="view"><p>Загрузка…</p></main>
 <div class="toast" id="toast" role="status"></div>
-
+<script src="config.js"></script>
 <script>
 {
 const KEY='ea-credit-v1';
@@ -113,7 +115,7 @@ const kzt=n=>n||n===0?num(n)+' ₸':'—';
 const pmt=(s,r,n)=>{if(!s||!n)return 0;if(!r)return s/n;const m=r/1200;return s*m/(1-(1+m)**-n)};
 
 function demo(){
-const mk=(car,price,down,term,client,phone,date,resp)=>{const loan=price-down;return{id:uid(),car,price,down,term,client,phone,iin:'',income:'',job:'',date,
+const mk=(car,price,down,term,client,phone,date,resp)=>{const loan=price-down,id=uid();return{id,code:id,source:'manager',note:'',car,price,down,term,client,phone,income:'',job:'',date,
 banks:BANKS.map(([n],i)=>{const r=resp[i]||['wait'];return{name:n,status:r[0],amount:r[1]??loan,down:r[2]??down,term:r[3]??term,rate:r[4]??'',pay:r[5]??'',promo:r[6]||''}})}};
 return[
 mk('Kia Ceed',9500000,950000,84,'Клиент 1','+7 700 000 00 01','13.12.2026',[
@@ -125,10 +127,34 @@ mk('Hyundai Accent',5900000,0,48,'Клиент 3','+7 700 000 00 03','11.12.2026
 ['no'],['ok',5900000,0,36,41],['no'],['no'],['wait'],['no']])
 ];
 }
-let data;
-try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!Array.isArray(data))data=demo();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const CFG=window.EA_CONFIG||{},LIVE=!!(CFG.url&&CFG.key);
+let sb=null,data=[];
+const fresh=(amount,down,term,status)=>BANKS.map(([name])=>({name,status,amount,down,term,rate:'',pay:'',promo:''}));
+const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const fromRow=r=>({id:r.id,code:r.code,date:fmt(r.created_at),client:r.client,phone:r.phone,income:r.income??'',job:r.job??'',car:r.car,price:+r.price,down:+r.down,term:r.term,note:r.note??'',source:r.source,
+banks:Array.isArray(r.banks)&&r.banks.length?r.banks:fresh(r.price-r.down,+r.down,r.term,'none')});
+function loadDemo(){try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(data))data=demo()}
+async function load(){
+if(!LIVE){loadDemo();return}
+const {data:rows,error}=await sb.from('applications').select('*').order('created_at',{ascending:false}).limit(500);
+if(error){toast('Ошибка загрузки: '+error.message);return}
+data=rows.map(fromRow);
+}
+async function save(a){
+if(!LIVE){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}return}
+const {error}=await sb.from('applications').update({banks:a.banks}).eq('id',a.id);
+if(error)toast('Не сохранилось: '+error.message);
+}
+async function create(a){
+if(!LIVE){a.code=a.id;data.unshift(a);save(a);return true}
+const {data:r,error}=await sb.from('applications').insert({source:'manager',client:a.client,phone:a.phone,income:a.income||null,job:a.job||null,car:a.car,price:a.price,down:a.down,term:a.term,consent:true,banks:a.banks}).select().single();
+if(error){toast('Не создано: '+error.message);return false}
+data.unshift(fromRow(r));return true;
+}
+async function remove(i){
+if(LIVE){const {error}=await sb.from('applications').delete().eq('id',data[i].id);if(error){toast('Не удалено: '+error.message);return false}}
+data.splice(i,1);if(!LIVE)save();return true;
+}
 const payOf=b=>+b.pay||Math.round(pmt(+b.amount,+b.rate,+b.term));
 const fits=(a,b)=>+b.down<=+a.down;
 const ranked=a=>a.banks.filter(b=>b.status==='ok'&&b.rate).sort((x,y)=>fits(a,y)-fits(a,x)||payOf(x)-payOf(y));
@@ -142,14 +168,14 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.cla
 function list(){
 cur=null;
 const all=data.length,ok=data.filter(a=>cnt(a).ok).length,w=data.filter(a=>!cnt(a).ok&&cnt(a).wait).length;
-V.innerHTML=`<div class="bar"><h1>Заявки на кредит</h1></div>
+V.innerHTML=`<div class="bar"><h1>Заявки на кредит</h1>${LIVE?'<button class="btn s" type="button" id="refresh">Обновить</button>':''}</div>
 <div class="sum"><div><b>${all}</b><span>всего заявок</span></div><div><b>${ok}</b><span>есть одобрение</span></div><div><b>${w}</b><span>ждут ответа</span></div><div><b>${data.filter(a=>sent(a)&&!cnt(a).ok&&!cnt(a).wait).length}</b><span>везде отказ</span></div></div>
 <div class="card list">${data.length?data.map((a,i)=>{const c=cnt(a);return`<button class="app" type="button" data-i="${i}">
 <span><b>${esc(a.car)} — ${kzt(a.price)}</b><small>${esc(a.client)} · ${esc(a.phone)}</small></span>
-<span class="hm"><small>${esc(a.id)} · ${esc(a.date)}</small><span class="prog">${a.banks.map(b=>`<i class="${b.status}"></i>`).join('')}</span></span>
+<span class="hm"><small>${esc(a.code)} · ${esc(a.date)}${a.source==='site'?' · с сайта':''}</small><span class="prog">${a.banks.map(b=>`<i class="${b.status}"></i>`).join('')}</span></span>
 <span class="hm">${c.ok?`<span class="st ok">Одобрено: ${c.ok}</span>`:c.wait?`<span class="st wait">Ждём: ${c.wait}</span>`:`<span class="st no">Отказ</span>`}</span>
 <span class="lnk">Открыть ›</span></button>`}).join(''):'<p class="note" style="padding:20px">Заявок пока нет. Нажмите «Новая заявка».</p>'}</div>
-<p class="note">Демо-данные: клиенты вымышленные, ответы по Kia Ceed взяты с примера из кабинета Avtomarket. Данные хранятся только в этом браузере. <button class="lnk" type="button" id="reset">Сбросить демо</button></p>`;
+${LIVE?'':'<p class="note">Демо-режим: клиенты вымышленные, ответы по Kia Ceed взяты с примера из кабинета Avtomarket. Данные хранятся только в этом браузере, пока в config.js не указан Supabase. <button class="lnk" type="button" id="reset">Сбросить демо</button></p>'}`;
 }
 
 function row(b,i,isBest){
@@ -176,7 +202,7 @@ const a=data[cur],c=cnt(a),bb=best(a);
 const rows=a.banks.map((b,i)=>[b,i]).filter(([b])=>filt==='all'||b.status===filt);
 V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</button> / ${esc(a.car)}</div>
 <h1>${esc(a.car)} — ${kzt(a.price)}</h1>
-<div class="meta"><span>ID заявки <b>${esc(a.id)}</b></span><span>Клиент <b>${esc(a.client)}</b></span><span>Создана <b>${esc(a.date)}</b></span><span>Отправлено в <b>${sent(a)} банков и МФО</b></span></div>
+<div class="meta"><span>ID заявки <b>${esc(a.code)}</b></span><span>Клиент <b>${esc(a.client)}</b></span><span>Создана <b>${esc(a.date)}</b></span><span>Отправлено в <b>${sent(a)} банков и МФО</b></span></div>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-t="banks" aria-selected="${tab==='banks'}">Ответы банков</button><button type="button" role="tab" data-t="info" aria-selected="${tab==='info'}">Данные заявки</button><button type="button" role="tab" data-t="msg" aria-selected="${tab==='msg'}">Ответ клиенту</button></div>
 ${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взносе клиента · ${esc(bb.name)}</span><br><b>${kzt(payOf(bb))}/мес</b> <span>· ${String(bb.rate).replace('.',',')}% · ${bb.term} мес · взнос ${kzt(+bb.down)}</span></div><button class="btn" type="button" data-t="msg">Отправить клиенту</button></div>`:''}
 <div class="card"><div class="bar"><div class="chips">${[['all','Все',a.banks.length],['ok','Одобрено',c.ok],['wait','На рассмотрении',c.wait],['no','Отказано',c.no]].map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${t} · ${n}</button>`).join('')}</div>
@@ -184,7 +210,7 @@ ${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взн�
 <div class="scroll"><table><thead><tr><th>Банк</th><th>Статус</th><th>Сумма кредита</th><th>Первонач. взнос</th><th>Срок</th><th>Ставка</th><th>Ежемес. платёж</th><th></th></tr></thead>
 <tbody>${rows.map(([b,i])=>row(b,i,bb===b)).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--soft)">Нет банков с этим статусом</td></tr>'}</tbody></table></div></div>`
 :tab==='info'?`<div class="card"><div class="dl">
-${[['Клиент',a.client],['Телефон',a.phone],['ИИН',a.iin?a.iin.replace(/^(\d{4})\d+(\d{2})$/,'$1••••••$2'):'—'],['Доход в месяц',a.income?kzt(+a.income):'—'],['Место работы',a.job||'—'],['Автомобиль',a.car],['Стоимость',kzt(a.price)],['Первоначальный взнос',kzt(a.down)],['Сумма кредита',kzt(a.price-a.down)],['Желаемый срок',a.term+' мес']].map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}
+${[['Клиент',a.client],['Телефон',a.phone],['Доход в месяц',a.income?kzt(+a.income):'—'],['Место работы',a.job||'—'],['Автомобиль',a.car],['Стоимость',kzt(a.price)],['Первоначальный взнос',kzt(a.down)],['Сумма кредита',kzt(a.price-a.down)],['Желаемый срок',a.term+' мес'],['Источник',a.source==='site'?'Заявка с сайта':'Создана менеджером'],['Комментарий',a.note||'—']].map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}
 </div><div class="bar" style="margin:16px 0 0"><span></span><button class="btn s" type="button" id="del">Удалить заявку</button></div></div>`
 :`<div class="card form"><p class="note" style="margin:0">Текст с одобренными вариантами. Скопируйте или откройте WhatsApp клиента.</p><pre class="msg" id="msg">${esc(msg(a))}</pre>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="copy">Скопировать</button><a class="btn s" href="https://wa.me/${a.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg(a))}">Открыть WhatsApp клиента</a></div></div>`}`;
@@ -204,7 +230,7 @@ V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</b
 <form class="card form" id="nf">
 <h2>Клиент</h2>
 <div class="grid"><label>ФИО<input id="n-client" required autocomplete="off"></label><label>Телефон<input id="n-phone" type="tel" required placeholder="+7 7__ ___ __ __"></label>
-<label>ИИН<input id="n-iin" inputmode="numeric" maxlength="12" pattern="\\d{12}" placeholder="12 цифр"></label><label>Доход в месяц, ₸<input id="n-income" inputmode="numeric"></label><label>Место работы<input id="n-job"></label></div>
+<label>Доход в месяц, ₸<input id="n-income" inputmode="numeric"></label><label>Место работы<input id="n-job"></label></div>
 <h2>Автомобиль и кредит</h2>
 <div class="grid"><label>Автомобиль<input id="n-car" required placeholder="Kia Ceed 2019"></label><label>Стоимость, ₸<input id="n-price" required inputmode="numeric"></label>
 <label>Первоначальный взнос, ₸<input id="n-down" inputmode="numeric" value="0"></label><label>Срок<select id="n-term">${[12,24,36,48,60,72,84].map(m=>`<option value="${m}"${m===84?' selected':''}>${m} мес</option>`).join('')}</select></label></div>
@@ -212,7 +238,7 @@ V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</b
 <div class="checks">${BANKS.map(([n],i)=>`<label><input type="checkbox" id="n-b${i}" checked>${esc(n)}</label>`).join('')}</div>
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="n-agree" required style="width:20px;height:20px;min-height:0">Клиент дал согласие на обработку персональных данных и запрос в кредитное бюро</label>
 <div><button class="btn" type="submit">Создать заявку</button></div>
-<p class="note" style="margin:0">Прототип: данные сохраняются только в этом браузере. Для работы с реальными клиентами нужен защищённый сервер с входом по паролю.</p>
+<p class="note" style="margin:0">ИИН и документы клиента вводите сразу в Avtomarket — здесь они не хранятся.</p>
 </form>`;
 }
 
@@ -227,25 +253,52 @@ else if(t.id==='back'){cur=null;go('list')}
 else if(t.dataset.t){tab=t.dataset.t;open=-1;render()}
 else if(t.dataset.f){filt=t.dataset.f;render()}
 else if(t.dataset.e!==undefined){const i=+t.dataset.e;open=open===i?-1:i;render();if(open>=0)V.querySelector('.ef select')?.focus()}
-else if(t.id==='allWait'){data[cur].banks.forEach(b=>{if(b.status==='none')b.status='wait'});save();render();toast('Все банки — «На рассмотрении»')}
+else if(t.id==='allWait'){data[cur].banks.forEach(b=>{if(b.status==='none')b.status='wait'});save(data[cur]);render();toast('Все банки — «На рассмотрении»')}
 else if(t.id==='copy'){navigator.clipboard?.writeText(msg(data[cur])).then(()=>toast('Скопировано'),()=>toast('Выделите текст и скопируйте вручную'))}
-else if(t.id==='del'){if(t.dataset.sure){data.splice(cur,1);save();cur=null;go('list');toast('Заявка удалена')}else{t.dataset.sure=1;t.textContent='Точно удалить? Нажмите ещё раз'}}
+else if(t.id==='del'){if(t.dataset.sure){remove(cur).then(ok=>{if(ok){cur=null;go('list');toast('Заявка удалена')}})}else{t.dataset.sure=1;t.textContent='Точно удалить? Нажмите ещё раз'}}
 else if(t.id==='reset'){data=demo();save();render();toast('Демо-данные восстановлены')}
+else if(t.id==='refresh'){load().then(()=>{render();toast('Обновлено')})}
 });
 V.addEventListener('change',e=>{
 const f=e.target.closest('.ef');if(!f)return;const b=data[cur].banks[+f.dataset.b],k=e.target.dataset.k;
 b[k]=k==='status'||k==='promo'?e.target.value:e.target.value.replace(/[^\d.,]/g,'').replace(',','.');
-save();render();V.querySelector(`[data-k="${k}"]`)?.focus();
+save(data[cur]);render();V.querySelector(`[data-k="${k}"]`)?.focus();
 });
-V.addEventListener('submit',e=>{
+V.addEventListener('submit',async e=>{
+if(e.target.id==='login'){e.preventDefault();const m=document.getElementById('lerr');m.textContent='Входим…';
+const {error}=await sb.auth.signInWithPassword({email:document.getElementById('l-email').value.trim(),password:document.getElementById('l-pass').value});
+if(error){m.textContent='Неверный e-mail или пароль';return}boot();return}
 if(e.target.id!=='nf')return;e.preventDefault();
 const g=id=>document.getElementById('n-'+id).value.trim(),n=s=>+String(s).replace(/\D/g,'')||0;
 const price=n(g('price')),down=n(g('down')),term=+g('term');
-const a={id:uid(),client:g('client'),phone:g('phone'),iin:g('iin'),income:n(g('income'))||'',job:g('job'),car:g('car'),price,down,term,date:today(),
+const a={id:uid(),source:'manager',note:'',client:g('client'),phone:g('phone'),income:n(g('income'))||'',job:g('job'),car:g('car'),price,down,term,date:today(),
 banks:BANKS.map(([name],i)=>({name,status:document.getElementById('n-b'+i).checked?'wait':'none',amount:price-down,down,term,rate:'',pay:'',promo:''}))};
-data.unshift(a);save();cur=0;tab='banks';filt='all';go('detail');toast('Заявка создана');
+const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+if(await create(a)){cur=0;tab='banks';filt='all';go('detail');toast('Заявка создана')}else btn.disabled=false;
 });
-render();
+function gate(html){document.getElementById('toList').hidden=document.getElementById('toNew').hidden=true;V.innerHTML=html}
+async function boot(){
+if(!LIVE){loadDemo();render();return}
+if(!sb){
+if(!window.supabase){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)}).catch(()=>{})}
+if(!window.supabase){gate('<div class="card"><h2>Не удалось загрузить модуль базы</h2><p class="note">Проверьте интернет и обновите страницу.</p></div>');return}
+sb=window.supabase.createClient(CFG.url,CFG.key);
+}
+const {data:{session}}=await sb.auth.getSession();
+if(!session){gate(`<form class="card form" id="login" style="max-width:420px;margin:40px auto"><h1>Вход для менеджеров</h1>
+<label>E-mail<input id="l-email" type="email" required autocomplete="username"></label>
+<label>Пароль<input id="l-pass" type="password" required autocomplete="current-password"></label>
+<button class="btn" type="submit">Войти</button><p class="note" id="lerr" role="status" style="margin:0"></p></form>`);return}
+const {data:me}=await sb.from('managers').select('name').eq('user_id',session.user.id).maybeSingle();
+document.getElementById('out').hidden=false;
+if(!me){gate(`<div class="card"><h2>Нет доступа</h2><p class="note">Аккаунт ${esc(session.user.email)} ещё не добавлен в список менеджеров.</p></div>`);return}
+document.getElementById('who').textContent=me.name||session.user.email;
+document.getElementById('toList').hidden=document.getElementById('toNew').hidden=false;
+await load();V.dataset.v='list';cur=null;render();
+}
+document.getElementById('out').onclick=async()=>{await sb?.auth.signOut();location.reload()};
+setInterval(()=>{if(LIVE&&sb&&cur===null&&V.dataset.v==='list'&&!document.hidden)load().then(render)},60000);
+boot();
 }
 </script>
 </body>

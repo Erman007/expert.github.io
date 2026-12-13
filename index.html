@@ -104,6 +104,7 @@ ul.list li{padding-left:30px;position:relative}
 ul.list li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
 form{background:var(--bg);border-radius:20px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+#crRow{display:grid;gap:14px}#crRow[hidden]{display:none}
 #ok{margin:0;font-weight:600;color:var(--redt);min-height:1.5em}
 
 .contacts{position:relative;overflow:hidden;background:var(--deep);color:#fff}
@@ -268,7 +269,20 @@ dialog .top b{padding-right:44px}
 <label for="tkm">Пробег, км<input id="tkm" inputmode="numeric" placeholder="120 000"></label>
 </div>
 <label for="cm">Какой автомобиль интересует<input id="cm" placeholder="Можно выбрать в каталоге"></label>
-<button class="btn" type="submit">Отправить в WhatsApp</button>
+<div id="crRow" hidden>
+<div class="row">
+<label for="kp">Стоимость авто, ₸<input id="kp" inputmode="numeric" placeholder="8 000 000"></label>
+<label for="kd">Первый взнос, ₸<input id="kd" inputmode="numeric" placeholder="1 600 000"></label>
+<label for="kt">Срок<select id="kt"><option value="12">12 мес</option><option value="24">24 мес</option><option value="36">36 мес</option><option value="48">48 мес</option><option value="60" selected>60 мес</option><option value="72">72 мес</option><option value="84">84 мес</option></select></label>
+</div>
+<div class="row">
+<label for="ki">Доход в месяц, ₸<input id="ki" inputmode="numeric" placeholder="400 000"></label>
+<label for="kj">Место работы<input id="kj" placeholder="Необязательно"></label>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="checkbox" id="kc" style="width:20px;height:20px;min-height:0;flex:none;margin-top:2px">Согласен на обработку персональных данных и передачу заявки в банки-партнёры для рассмотрения кредита</label>
+</div>
+<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<button class="btn" type="submit" id="sendBtn">Отправить в WhatsApp</button>
 <p id="ok" role="status"></p>
 </form>
 </div></section>
@@ -292,6 +306,7 @@ dialog .top b{padding-right:44px}
 
 <dialog id="dlg"><button class="x" type="button" id="dx" aria-label="Закрыть">×</button><div id="dlgIn"></div></dialog>
 
+<script src="config.js"></script>
 <script>
 {
 const pat=(c,o)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='70'><g transform='rotate(-25 60 35)' font-family='Georgia,serif' font-weight='900' fill='${c}' opacity='${o}'><text x='14' y='34' font-size='17'>EXPERT</text><text x='50' y='48' font-size='11'>АВТО</text></g></svg>`)}")`;
@@ -365,16 +380,33 @@ $('pm').textContent=kzt(pay(p*(1-d/100),r,t));
 ['cp','cd','ct','cr'].forEach(id=>$(id).addEventListener('input',calc));calc();
 let goal='buy';
 const goals={buy:'покупка автомобиля',sell:'выкуп / трейд-ин',credit:'автокредит',com:'продажа на комиссию'};
-function setGoal(g){goal=g;$('goal').querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k.dataset.g===g));$('tiRow').hidden=!(g==='sell'||g==='com')}
+const CFG=window.EA_CONFIG||{},LIVE=!!(CFG.url&&CFG.key);
+const digits=s=>+String(s).replace(/\D/g,'')||0;
+function setGoal(g){goal=g;$('goal').querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k.dataset.g===g));$('tiRow').hidden=!(g==='sell'||g==='com');
+$('crRow').hidden=g!=='credit';$('kc').required=g==='credit';$('sendBtn').textContent=g==='credit'&&LIVE?'Отправить заявку в банки':'Отправить в WhatsApp'}
 $('goal').addEventListener('click',e=>{const x=e.target.closest('button');if(x)setGoal(x.dataset.g)});
-document.querySelector('[data-goal=credit]').addEventListener('click',()=>setGoal('credit'));
-$('f').addEventListener('submit',e=>{e.preventDefault();
+document.querySelector('[data-goal=credit]').addEventListener('click',()=>{setGoal('credit');const p=+$('cp').value;$('kp').value=num(p);$('kd').value=num(Math.round(p*$('cd').value/100));$('kt').value=$('ct').value});
+let sbLib=null;
+async function toBase(){
+if(!window.supabase){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+sbLib=sbLib||window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false}});
 const v=id=>$(id).value.trim();
-const lines=[`Заявка с сайта: ${goals[goal]}`,`Имя: ${v('nm')}`,`Телефон: ${v('ph')}`];
+const {error}=await sbLib.from('applications').insert({source:'site',client:v('nm'),phone:v('ph'),car:v('cm')||'Не выбран',price:digits(v('kp')),down:digits(v('kd')),term:+v('kt'),income:digits(v('ki'))||null,job:v('kj')||null,consent:$('kc').checked});
+if(error)throw error;
+}
+$('f').addEventListener('submit',async e=>{e.preventDefault();
+if($('hp').value)return;
+const v=id=>$(id).value.trim();
+if(goal==='credit'&&LIVE){const b=$('sendBtn');b.disabled=true;$('ok').textContent='Отправляем…';
+try{await toBase();$('ok').textContent=`Спасибо, ${v('nm')}! Заявка принята. Менеджер подаст её в банки-партнёры и перезвонит вам.`;e.target.reset();setGoal('credit');b.disabled=false;return}
+catch(err){$('ok').textContent='Не удалось отправить заявку через сайт — отправьте её в WhatsApp:';b.disabled=false}}
+const lines0=[];
+if(goal==='credit'){if(v('kp'))lines0.push(`Стоимость: ${v('kp')} ₸, взнос: ${v('kd')||0} ₸, срок: ${v('kt')} мес`);if(v('ki'))lines0.push(`Доход: ${v('ki')} ₸`)}
+const lines=[`Заявка с сайта: ${goals[goal]}`,`Имя: ${v('nm')}`,`Телефон: ${v('ph')}`,...lines0];
 if(!$('tiRow').hidden&&v('tcar'))lines.push(`Мой авто: ${v('tcar')} ${v('tyr')} г., ${v('tkm')} км`);
 if(v('cm'))lines.push(`Интересует: ${v('cm')}`);
 const a=document.createElement('a');a.href='https://wa.me/77773090017?text='+encodeURIComponent(lines.join('\n'));a.textContent='Открыть WhatsApp и отправить заявку →';
-$('ok').replaceChildren(a);
+if($('ok').textContent.startsWith('Не удалось'))$('ok').append(' ',a);else $('ok').replaceChildren(a);
 });
 }
 </script>
