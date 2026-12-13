@@ -58,7 +58,7 @@ nav.main a:hover,nav.main a:focus-visible{background:#ffffff14;color:#fff}
 .svc a:hover{color:#ffb3ae}
 .svc svg{flex:none;width:34px;height:34px}
 
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:12px;background:var(--panel);padding:16px;border-radius:16px;margin-bottom:20px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;background:var(--panel);padding:16px;border-radius:16px;margin-bottom:20px}
 label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--soft)}
 input,select{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;color:var(--soft)}
@@ -204,13 +204,12 @@ dialog .top b{padding-right:44px}
 <label for="q">Поиск<input id="q" type="search" placeholder="Марка или модель"></label>
 <label for="fb">Марка<select id="fb"><option value="">Все</option></select></label>
 <label for="fbody">Кузов<select id="fbody"><option value="">Любой</option><option>Седан</option><option>Кроссовер</option><option>Внедорожник</option></select></label>
-<label for="fp">Цена до<select id="fp"><option value="">Любая</option><option value="6000000">6 млн ₸</option><option value="10000000">10 млн ₸</option><option value="14000000">14 млн ₸</option><option value="20000000">20 млн ₸</option></select></label>
 <label for="fy">Год от<select id="fy"><option value="">Любой</option><option>2012</option><option>2015</option><option>2018</option><option>2020</option></select></label>
 </div>
 <div class="bar"><span id="cnt"></span>
-<div class="seg" id="sort"><button type="button" data-s="new" aria-pressed="true">Сначала новые</button><button type="button" data-s="cheap" aria-pressed="false">Дешевле</button><button type="button" data-s="km" aria-pressed="false">Меньше пробег</button></div></div>
+<div class="seg" id="sort"><button type="button" data-s="new" aria-pressed="true">Сначала новые</button><button type="button" data-s="km" aria-pressed="false">Меньше пробег</button></div></div>
 <div class="cars" id="cars"></div>
-<p class="note">Lexus GS 250 2014 — из публикации салона. Остальные машины, цены и пробег — пример, замените на актуальные.</p>
+<p class="note">Lexus GS 250 2014 — из публикации салона. Остальные машины и пробег — пример, замените на актуальные.</p>
 </div></section>
 
 <section class="band services" id="services"><div class="wrap">
@@ -317,19 +316,19 @@ document.documentElement.style.setProperty('--pat',pat('#ffffff',1));
 document.documentElement.style.setProperty('--pat2',pat('#1b2a78',.2));
 
 const cars=[
-['Lexus','GS 250','Седан',2014,null,null,'2.5','АКПП','#1c2233','Новое'],
-['Toyota','Camry 70','Седан',2019,98000,13900000,'2.5','АКПП','#e9ecf1',''],
-['Hyundai','Elantra','Седан',2021,54000,9300000,'2.0','АКПП','#d8dde6','Хит'],
-['Kia','K5','Седан',2020,76000,11500000,'2.5','АКПП','#2a2e38',''],
-['Chevrolet','Cobalt','Седан',2021,61000,5600000,'1.5','АКПП','#f1f2f4',''],
-['Hyundai','Accent','Седан',2018,112000,5900000,'1.6','АКПП','#8e1b1b',''],
-['Toyota','Land Cruiser Prado','Внедорожник',2016,148000,18900000,'2.7','АКПП','#101319',''],
-['Hyundai','Tucson','Кроссовер',2019,89000,10700000,'2.0','АКПП','#a8afbb',''],
-['Kia','Sportage','Кроссовер',2020,71000,11200000,'2.0','АКПП','#294a8c','Скидка'],
-['Toyota','RAV4','Кроссовер',2018,104000,12400000,'2.0','АКПП','#5b6270',''],
-['Volkswagen','Polo','Седан',2019,93000,6200000,'1.6','МКПП','#d6d9de',''],
-['Mercedes-Benz','E 200','Седан',2015,139000,12900000,'2.0','АКПП','#20242d','']
-].map(([b,m,t,y,km,p,e,g,c,tag],i)=>({id:i,b,m,t,y,km,p,e,g,c,tag}));
+['Lexus','GS 250','Седан',2014,null,'2.5','АКПП','#1c2233','Новое'],
+['Toyota','Camry 70','Седан',2019,98000,'2.5','АКПП','#e9ecf1',''],
+['Hyundai','Elantra','Седан',2021,54000,'2.0','АКПП','#d8dde6','Хит'],
+['Kia','K5','Седан',2020,76000,'2.5','АКПП','#2a2e38',''],
+['Chevrolet','Cobalt','Седан',2021,61000,'1.5','АКПП','#f1f2f4',''],
+['Hyundai','Accent','Седан',2018,112000,'1.6','АКПП','#8e1b1b',''],
+['Toyota','Land Cruiser Prado','Внедорожник',2016,148000,'2.7','АКПП','#101319',''],
+['Hyundai','Tucson','Кроссовер',2019,89000,'2.0','АКПП','#a8afbb',''],
+['Kia','Sportage','Кроссовер',2020,71000,'2.0','АКПП','#294a8c','Скидка'],
+['Toyota','RAV4','Кроссовер',2018,104000,'2.0','АКПП','#5b6270',''],
+['Volkswagen','Polo','Седан',2019,93000,'1.6','МКПП','#d6d9de',''],
+['Mercedes-Benz','E 200','Седан',2015,139000,'2.0','АКПП','#20242d','']
+].map(([b,m,t,y,km,e,g,c,tag],i)=>({id:i,b,m,t,y,km,e,g,c,tag}));
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString('ru-RU').replace(/ /g,' ');
 const kzt=n=>num(n)+' ₸';
@@ -348,29 +347,31 @@ ${[86,256].map(x=>`<circle cx="${x}" cy="124" r="22" fill="#0b0d12"/><circle cx=
 const card=c=>`<div class="top"><svg viewBox="0 0 240 120"><use href="#logo"/></svg><b>${c.b} ${c.m}</b></div>
 <div class="pic">${c.tag?`<span class="tag">${c.tag}</span>`:''}${art(c.c,c.t)}</div>
 <div class="spec"><span><svg><use href="#i-eng"/></svg>${c.e}</span><span><svg><use href="#i-box"/></svg>${c.g}</span><span><svg><use href="#i-cal"/></svg>${c.y}</span><span><svg><use href="#i-km"/></svg>${c.km?Math.round(c.km/1000)+' т.км':'—'}</span></div>`;
+const wa=c=>'https://wa.me/77773090017?text='+encodeURIComponent(`Здравствуйте! Подскажите цену: ${c.b} ${c.m}, ${c.y}`);
 const brands=[...new Set(cars.map(c=>c.b))].sort();
 $('fb').insertAdjacentHTML('beforeend',brands.map(b=>`<option>${b}</option>`).join(''));
 let sort='new';
 function render(){
-const q=$('q').value.trim().toLowerCase(),b=$('fb').value,t=$('fbody').value,p=+$('fp').value||0,y=+$('fy').value||0;
-const list=cars.filter(c=>(!q||(c.b+' '+c.m).toLowerCase().includes(q))&&(!b||c.b===b)&&(!t||c.t===t)&&(!p||(c.p&&c.p<=p))&&c.y>=y);
-const P=c=>c.p??Infinity,K=c=>c.km??Infinity;
-list.sort(sort==='cheap'?(a,c)=>P(a)-P(c):sort==='km'?(a,c)=>K(a)-K(c):(a,c)=>(c.tag==='Новое')-(a.tag==='Новое')||c.y-a.y||K(a)-K(c));
+const q=$('q').value.trim().toLowerCase(),b=$('fb').value,t=$('fbody').value,y=+$('fy').value||0;
+const list=cars.filter(c=>(!q||(c.b+' '+c.m).toLowerCase().includes(q))&&(!b||c.b===b)&&(!t||c.t===t)&&c.y>=y);
+const K=c=>c.km??Infinity;
+list.sort(sort==='km'?(a,c)=>K(a)-K(c):(a,c)=>(c.tag==='Новое')-(a.tag==='Новое')||c.y-a.y||K(a)-K(c));
 $('cnt').textContent=`Найдено: ${list.length}`;
 $('cars').innerHTML=list.length?list.map(c=>`<article class="car">${card(c)}<div class="body">
-<div class="price">${c.p?kzt(c.p):'Цена по запросу'}<small>${c.p?`в кредит от ${kzt(pay(c.p*.8,20,60))}/мес`:'Узнайте цену в WhatsApp'}</small></div>
-<button class="btn" type="button" data-id="${c.id}">Подробнее</button></div></article>`).join(''):'<div class="empty">По вашим условиям машин нет. Оставьте заявку — подберём.</div>';
+<a class="btn" href="${wa(c)}">Узнать цену</a>
+<button class="btn w" style="box-shadow:inset 0 0 0 2px var(--line)" type="button" data-id="${c.id}">Подробнее</button></div></article>`).join(''):'<div class="empty">По вашим условиям машин нет. Оставьте заявку — подберём.</div>';
 }
-['q','fb','fbody','fp','fy'].forEach(id=>$(id).addEventListener('input',render));
+['q','fb','fbody','fy'].forEach(id=>$(id).addEventListener('input',render));
 $('sort').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;sort=x.dataset.s;$('sort').querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===x));render()});
 $('cars').addEventListener('click',e=>{const x=e.target.closest('button[data-id]');if(!x)return;const c=cars[+x.dataset.id];
 const name=`${c.b} ${c.m}, ${c.y}`;
-$('dlgIn').innerHTML=`${card(c)}<div class="txt"><div class="price">${c.p?kzt(c.p):'Цена по запросу'}</div>
+$('dlgIn').innerHTML=`${card(c)}<div class="txt"><h3 style="margin:0;font-size:20px">${c.b} ${c.m}, ${c.y}</h3>
 <p style="margin:0;color:var(--soft)">${c.t}, ${c.e} л, ${c.g}${c.km?`, пробег ${num(c.km)} км`:''}. Посмотреть можно на площадке: г. Тараз, ул. Аль-Фараби 1А, с 09:00 до 19:00.</p>
-<a class="btn" href="https://wa.me/77773090017?text=${encodeURIComponent('Здравствуйте! Интересует '+name)}">Спросить в WhatsApp</a>
-<a class="btn w" style="box-shadow:inset 0 0 0 2px var(--line)" href="#request" id="go">Оставить заявку</a></div>`;
+<p style="margin:0;color:var(--soft)">Цена индивидуальная — зависит от способа оплаты, кредита и трейд-ина. Напишите нам, менеджер назовёт цену для вас.</p>
+<a class="btn" href="${wa(c)}">Узнать цену в WhatsApp</a>
+<a class="btn w" style="box-shadow:inset 0 0 0 2px var(--line)" href="#request" id="go">Рассчитать кредит</a></div>`;
 $('dlg').showModal();
-$('go').onclick=()=>{$('cm').value=name;setGoal('buy');$('dlg').close()};
+$('go').onclick=()=>{$('cm').value=name;setGoal('credit');$('dlg').close()};
 });
 $('dx').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
