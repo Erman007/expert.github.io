@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет заявок Эксперт Авто</title>
+<meta name="claude:search" content="Кабинет менеджера автосалона для кредитных заявок: список заявок клиентов, по каждой таблица ответов банков и МФО со статусом, суммой кредита, взносом, сроком, ставкой и платежом, фильтры по статусу, лучшее предложение и текст ответа клиенту для WhatsApp. Светлый интерфейс с тёмно-синей шапкой и красными акцентами, похож на брокерский кабинет автокредитования.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f9,#0a0e2a);--card:light-dark(#fff,#121a48);--ink:light-dark(#0f1640,#eef1ff);--soft:light-dark(#5d678c,#a8b0d6);
+--line:light-dark(#e3e7f2,#26306a);--row:light-dark(#f7f8fc,#0f1640);
+--navy:#1b2a78;--deep:#111a52;--red:#e1261c;
+--ok:light-dark(#127a3c,#5fd690);--okb:light-dark(#e3f6ea,#123a26);--wait:light-dark(#1d55c4,#8fb4ff);--waitb:light-dark(#e6eeff,#18275a);
+--no:light-dark(#c4221a,#ff8a83);--nob:light-dark(#fde8e6,#3d1616);--none:light-dark(#6b7393,#a8b0d6);--noneb:light-dark(#eef0f6,#1b2350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Montserrat,Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(22px,3vw,30px)}h2{font-size:19px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:10px max(3vw,16px)}
+header .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:800 18px Montserrat,sans-serif;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand i{font-style:normal;background:var(--red);border-radius:8px;padding:4px 8px;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 60px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(.93)}
+.btn.s{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.g{background:#ffffff1c;color:#fff}
+.lnk{background:none;border:0;color:var(--wait);font-weight:600;cursor:pointer;min-height:40px;padding:0 6px}
+.crumbs{color:var(--soft);font-size:14px;margin-bottom:10px}
+.crumbs button{background:none;border:0;padding:0;color:var(--soft);cursor:pointer;text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--soft);font-size:14px;margin:10px 0 18px}
+.meta b{color:var(--ink)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:transparent;font-weight:600;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 1px 2px #0f16400d}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--soft);text-align:right;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr.best td{background:light-dark(#fff7f6,#2a1630)}
+.bank{display:flex;align-items:center;gap:10px;white-space:normal;min-width:170px}
+.av{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 13px Inter,sans-serif}
+.st{display:inline-block;padding:3px 9px;border-radius:7px;font-size:12.5px;font-weight:600}
+.st.ok{color:var(--ok);background:var(--okb)}.st.wait{color:var(--wait);background:var(--waitb)}.st.no{color:var(--no);background:var(--nob)}.st.none{color:var(--none);background:var(--noneb)}
+.tagb{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:2px 7px;vertical-align:1px}
+.edit td{background:var(--row);text-align:left}
+.ef{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;white-space:normal}
+label{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:500}
+input,select{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.sum div{background:var(--card);border-radius:14px;padding:14px 16px}
+.sum b{display:block;font:800 24px Montserrat,sans-serif}
+.sum span{color:var(--soft);font-size:13px}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.offer b{font:800 22px Montserrat,sans-serif}
+.offer span{color:#c9d1f3;font-size:14px}
+.list .app{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.list .app:hover{background:var(--row)}
+.list .app small{display:block;color:var(--soft);font-size:13px}
+.prog{display:flex;gap:3px;margin-top:6px}
+.prog i{height:6px;flex:1;border-radius:3px;background:var(--noneb)}
+.prog i.ok{background:#22a55a}.prog i.wait{background:#5b8ef0}.prog i.no{background:#e0574f}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 24px}
+.dl div{padding:10px 0;border-bottom:1px solid var(--line)}
+.dl span{display:block;color:var(--soft);font-size:13px}
+.form{display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:var(--ink);cursor:pointer}
+.checks input{width:18px;height:18px;min-height:0}
+.note{font-size:13px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+pre.msg{white-space:pre-wrap;background:var(--row);border-radius:12px;padding:14px;font:14px/1.5 Inter,sans-serif;margin:0}
+@media(max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.list .app{grid-template-columns:minmax(0,1fr) auto}.list .app .hm{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="brand"><i>EXPERT</i>Кабинет заявок</div>
+<button class="btn g" type="button" id="toList">Все заявки</button>
+<button class="btn" type="button" id="toNew">+ Новая заявка</button>
+</div></header>
+<main id="view"><p>Загрузка…</p></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='ea-credit-v1';
+const BANKS=[
+['Береке Банк','#1fa84f'],['ТОО МФО «Jet Finance»','#2bb6e6'],['ТОО МФО «Sapa Digital Finance»','#14a38b'],
+['Freedom Finance','#2e8b3d'],['АО «Банк ЦентрКредит»','#e08a2c'],['Shinhan Bank','#2f6fd1']];
+const ST={ok:'Одобрено',wait:'На рассмотрении',no:'Отказано',none:'Не отправлено'};
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`};
+const uid=()=>'EA-'+Math.random().toString(36).slice(2,8).toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n||n===0?Math.round(n).toLocaleString('ru-RU').replace(/ /g,' '):'—';
+const kzt=n=>n||n===0?num(n)+' ₸':'—';
+const pmt=(s,r,n)=>{if(!s||!n)return 0;if(!r)return s/n;const m=r/1200;return s*m/(1-(1+m)**-n)};
+
+function demo(){
+const mk=(car,price,down,term,client,phone,date,resp)=>{const loan=price-down;return{id:uid(),car,price,down,term,client,phone,iin:'',income:'',job:'',date,
+banks:BANKS.map(([n],i)=>{const r=resp[i]||['wait'];return{name:n,status:r[0],amount:r[1]??loan,down:r[2]??down,term:r[3]??term,rate:r[4]??'',pay:r[5]??'',promo:r[6]||''}})}};
+return[
+mk('Kia Ceed',9500000,950000,84,'Клиент 1','+7 700 000 00 01','13.12.2026',[
+['ok',1321152,8515348,84,30,37776,'С картой Alfa: кешбэк 7% на погашение'],['ok',8550000,950000,84,38.4,294492],['ok',5034350,4845000,84,28.49,138871],
+['wait'],['wait',8550000,950000,'', ''],['no',8550000,950000,84,32.5,259005]]),
+mk('Toyota Camry 70',13900000,3000000,60,'Клиент 2','+7 700 000 00 02','12.12.2026',[
+['ok',10900000,3000000,60,24.5],['wait'],['ok',10900000,3000000,48,29.9],['wait'],['ok',10900000,3000000,60,22.9],['wait']]),
+mk('Hyundai Accent',5900000,0,48,'Клиент 3','+7 700 000 00 03','11.12.2026',[
+['no'],['ok',5900000,0,36,41],['no'],['no'],['wait'],['no']])
+];
+}
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(data))data=demo();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const payOf=b=>+b.pay||Math.round(pmt(+b.amount,+b.rate,+b.term));
+const fits=(a,b)=>+b.down<=+a.down;
+const ranked=a=>a.banks.filter(b=>b.status==='ok'&&b.rate).sort((x,y)=>fits(a,y)-fits(a,x)||payOf(x)-payOf(y));
+const best=a=>ranked(a).find(b=>fits(a,b));
+const cnt=a=>Object.fromEntries(Object.keys(ST).map(k=>[k,a.banks.filter(b=>b.status===k).length]));
+const sent=a=>a.banks.filter(b=>b.status!=='none').length;
+const V=document.getElementById('view');
+let cur=null,tab='banks',filt='all',open=-1;
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+function list(){
+cur=null;
+const all=data.length,ok=data.filter(a=>cnt(a).ok).length,w=data.filter(a=>!cnt(a).ok&&cnt(a).wait).length;
+V.innerHTML=`<div class="bar"><h1>Заявки на кредит</h1></div>
+<div class="sum"><div><b>${all}</b><span>всего заявок</span></div><div><b>${ok}</b><span>есть одобрение</span></div><div><b>${w}</b><span>ждут ответа</span></div><div><b>${data.filter(a=>sent(a)&&!cnt(a).ok&&!cnt(a).wait).length}</b><span>везде отказ</span></div></div>
+<div class="card list">${data.length?data.map((a,i)=>{const c=cnt(a);return`<button class="app" type="button" data-i="${i}">
+<span><b>${esc(a.car)} — ${kzt(a.price)}</b><small>${esc(a.client)} · ${esc(a.phone)}</small></span>
+<span class="hm"><small>${esc(a.id)} · ${esc(a.date)}</small><span class="prog">${a.banks.map(b=>`<i class="${b.status}"></i>`).join('')}</span></span>
+<span class="hm">${c.ok?`<span class="st ok">Одобрено: ${c.ok}</span>`:c.wait?`<span class="st wait">Ждём: ${c.wait}</span>`:`<span class="st no">Отказ</span>`}</span>
+<span class="lnk">Открыть ›</span></button>`}).join(''):'<p class="note" style="padding:20px">Заявок пока нет. Нажмите «Новая заявка».</p>'}</div>
+<p class="note">Демо-данные: клиенты вымышленные, ответы по Kia Ceed взяты с примера из кабинета Avtomarket. Данные хранятся только в этом браузере. <button class="lnk" type="button" id="reset">Сбросить демо</button></p>`;
+}
+
+function row(b,i,isBest){
+const p=payOf(b),show=b.status==='ok'||b.status==='no';
+return`<tr class="${isBest?'best':''}"><td><span class="bank"><span class="av" style="background:${(BANKS.find(x=>x[0]===b.name)||[,'#6b7393'])[1]}">${esc(b.name.replace(/^(ТОО|АО)\s*(МФО)?\s*«?/,'').slice(0,1))}</span><span>${esc(b.name)}${isBest?'<span class="tagb">Лучшее</span>':''}</span></span></td>
+<td><span class="st ${b.status}">${ST[b.status]}</span></td>
+<td>${b.status==='none'?'—':kzt(+b.amount)}</td><td>${b.status==='none'?'—':kzt(+b.down)}</td>
+<td>${show&&b.term?b.term+' мес':'—'}</td><td>${show&&b.rate?String(b.rate).replace('.',',')+'%':'—'}</td><td>${show&&b.rate?kzt(p):'—'}</td>
+<td><button class="lnk" type="button" data-e="${i}" aria-expanded="${open===i}">${open===i?'Свернуть':'Изменить'}</button></td></tr>
+${b.promo&&open!==i?`<tr class="edit"><td colspan="8">${esc(b.promo)}</td></tr>`:''}
+${open===i?`<tr class="edit"><td colspan="8"><div class="ef" data-b="${i}">
+<label>Статус<select data-k="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===b.status?' selected':''}>${v}</option>`).join('')}</select></label>
+<label>Сумма кредита, ₸<input data-k="amount" inputmode="numeric" value="${esc(b.amount)}"></label>
+<label>Взнос, ₸<input data-k="down" inputmode="numeric" value="${esc(b.down)}"></label>
+<label>Срок, мес<input data-k="term" inputmode="numeric" value="${esc(b.term)}"></label>
+<label>Ставка, %<input data-k="rate" inputmode="decimal" value="${esc(b.rate)}"></label>
+<label>Платёж, ₸ (пусто — расчёт)<input data-k="pay" inputmode="numeric" value="${esc(b.pay)}"></label>
+<label style="grid-column:1/-1">Примечание банка<input data-k="promo" value="${esc(b.promo)}" placeholder="Например, акция или условие"></label>
+</div></td></tr>`:''}`;
+}
+
+function detail(){
+const a=data[cur],c=cnt(a),bb=best(a);
+const rows=a.banks.map((b,i)=>[b,i]).filter(([b])=>filt==='all'||b.status===filt);
+V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</button> / ${esc(a.car)}</div>
+<h1>${esc(a.car)} — ${kzt(a.price)}</h1>
+<div class="meta"><span>ID заявки <b>${esc(a.id)}</b></span><span>Клиент <b>${esc(a.client)}</b></span><span>Создана <b>${esc(a.date)}</b></span><span>Отправлено в <b>${sent(a)} банков и МФО</b></span></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-t="banks" aria-selected="${tab==='banks'}">Ответы банков</button><button type="button" role="tab" data-t="info" aria-selected="${tab==='info'}">Данные заявки</button><button type="button" role="tab" data-t="msg" aria-selected="${tab==='msg'}">Ответ клиенту</button></div>
+${tab==='banks'?`${bb?`<div class="offer"><div><span>Лучшее при взносе клиента · ${esc(bb.name)}</span><br><b>${kzt(payOf(bb))}/мес</b> <span>· ${String(bb.rate).replace('.',',')}% · ${bb.term} мес · взнос ${kzt(+bb.down)}</span></div><button class="btn" type="button" data-t="msg">Отправить клиенту</button></div>`:''}
+<div class="card"><div class="bar"><div class="chips">${[['all','Все',a.banks.length],['ok','Одобрено',c.ok],['wait','На рассмотрении',c.wait],['no','Отказано',c.no]].map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${t} · ${n}</button>`).join('')}</div>
+<button class="lnk" type="button" id="allWait">Отметить «отправлено во все»</button></div>
+<div class="scroll"><table><thead><tr><th>Банк</th><th>Статус</th><th>Сумма кредита</th><th>Первонач. взнос</th><th>Срок</th><th>Ставка</th><th>Ежемес. платёж</th><th></th></tr></thead>
+<tbody>${rows.map(([b,i])=>row(b,i,bb===b)).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--soft)">Нет банков с этим статусом</td></tr>'}</tbody></table></div></div>`
+:tab==='info'?`<div class="card"><div class="dl">
+${[['Клиент',a.client],['Телефон',a.phone],['ИИН',a.iin?a.iin.replace(/^(\d{4})\d+(\d{2})$/,'$1••••••$2'):'—'],['Доход в месяц',a.income?kzt(+a.income):'—'],['Место работы',a.job||'—'],['Автомобиль',a.car],['Стоимость',kzt(a.price)],['Первоначальный взнос',kzt(a.down)],['Сумма кредита',kzt(a.price-a.down)],['Желаемый срок',a.term+' мес']].map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}
+</div><div class="bar" style="margin:16px 0 0"><span></span><button class="btn s" type="button" id="del">Удалить заявку</button></div></div>`
+:`<div class="card form"><p class="note" style="margin:0">Текст с одобренными вариантами. Скопируйте или откройте WhatsApp клиента.</p><pre class="msg" id="msg">${esc(msg(a))}</pre>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="copy">Скопировать</button><a class="btn s" href="https://wa.me/${a.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg(a))}">Открыть WhatsApp клиента</a></div></div>`}`;
+}
+function msg(a){
+const ok=ranked(a);
+const wait=a.banks.filter(b=>b.status==='wait').length;
+let t=`Здравствуйте, ${a.client}! Это Эксперт Авто, Тараз.\nПо заявке на ${a.car} (${kzt(a.price)}) есть ответы банков:\n\n`;
+t+=ok.length?ok.map((b,i)=>`${i+1}. ${b.name}: ${kzt(payOf(b))}/мес, ${b.term} мес, ставка ${String(b.rate).replace('.',',')}%, взнос ${kzt(+b.down)}${b.promo?` (${b.promo})`:''}`).join('\n'):'Одобрений пока нет.';
+if(wait)t+=`\n\nЕщё ${wait} банк(а) рассматривают заявку — сообщим, как ответят.`;
+return t+'\n\nЖдём вас: ул. Аль-Фараби 1А, 09:00–19:00. Тел. +7 777 309 0017';
+}
+
+function newForm(){
+cur=null;
+V.innerHTML=`<div class="crumbs"><button type="button" id="back">Заявки</button> / Новая</div><h1 style="margin-bottom:16px">Новая заявка на кредит</h1>
+<form class="card form" id="nf">
+<h2>Клиент</h2>
+<div class="grid"><label>ФИО<input id="n-client" required autocomplete="off"></label><label>Телефон<input id="n-phone" type="tel" required placeholder="+7 7__ ___ __ __"></label>
+<label>ИИН<input id="n-iin" inputmode="numeric" maxlength="12" pattern="\\d{12}" placeholder="12 цифр"></label><label>Доход в месяц, ₸<input id="n-income" inputmode="numeric"></label><label>Место работы<input id="n-job"></label></div>
+<h2>Автомобиль и кредит</h2>
+<div class="grid"><label>Автомобиль<input id="n-car" required placeholder="Kia Ceed 2019"></label><label>Стоимость, ₸<input id="n-price" required inputmode="numeric"></label>
+<label>Первоначальный взнос, ₸<input id="n-down" inputmode="numeric" value="0"></label><label>Срок<select id="n-term">${[12,24,36,48,60,72,84].map(m=>`<option value="${m}"${m===84?' selected':''}>${m} мес</option>`).join('')}</select></label></div>
+<h2>Куда отправлено</h2>
+<div class="checks">${BANKS.map(([n],i)=>`<label><input type="checkbox" id="n-b${i}" checked>${esc(n)}</label>`).join('')}</div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="n-agree" required style="width:20px;height:20px;min-height:0">Клиент дал согласие на обработку персональных данных и запрос в кредитное бюро</label>
+<div><button class="btn" type="submit">Создать заявку</button></div>
+<p class="note" style="margin:0">Прототип: данные сохраняются только в этом браузере. Для работы с реальными клиентами нужен защищённый сервер с входом по паролю.</p>
+</form>`;
+}
+
+function render(){cur===null?(V.dataset.v==='new'?newForm():list()):detail()}
+const go=v=>{V.dataset.v=v;open=-1;render();scrollTo(0,0)};
+document.getElementById('toList').onclick=()=>{cur=null;go('list')};
+document.getElementById('toNew').onclick=()=>{cur=null;go('new')};
+V.addEventListener('click',e=>{
+const t=e.target.closest('button,a');if(!t)return;
+if(t.dataset.i!==undefined){cur=+t.dataset.i;tab='banks';filt='all';go('detail')}
+else if(t.id==='back'){cur=null;go('list')}
+else if(t.dataset.t){tab=t.dataset.t;open=-1;render()}
+else if(t.dataset.f){filt=t.dataset.f;render()}
+else if(t.dataset.e!==undefined){const i=+t.dataset.e;open=open===i?-1:i;render();if(open>=0)V.querySelector('.ef select')?.focus()}
+else if(t.id==='allWait'){data[cur].banks.forEach(b=>{if(b.status==='none')b.status='wait'});save();render();toast('Все банки — «На рассмотрении»')}
+else if(t.id==='copy'){navigator.clipboard?.writeText(msg(data[cur])).then(()=>toast('Скопировано'),()=>toast('Выделите текст и скопируйте вручную'))}
+else if(t.id==='del'){if(t.dataset.sure){data.splice(cur,1);save();cur=null;go('list');toast('Заявка удалена')}else{t.dataset.sure=1;t.textContent='Точно удалить? Нажмите ещё раз'}}
+else if(t.id==='reset'){data=demo();save();render();toast('Демо-данные восстановлены')}
+});
+V.addEventListener('change',e=>{
+const f=e.target.closest('.ef');if(!f)return;const b=data[cur].banks[+f.dataset.b],k=e.target.dataset.k;
+b[k]=k==='status'||k==='promo'?e.target.value:e.target.value.replace(/[^\d.,]/g,'').replace(',','.');
+save();render();V.querySelector(`[data-k="${k}"]`)?.focus();
+});
+V.addEventListener('submit',e=>{
+if(e.target.id!=='nf')return;e.preventDefault();
+const g=id=>document.getElementById('n-'+id).value.trim(),n=s=>+String(s).replace(/\D/g,'')||0;
+const price=n(g('price')),down=n(g('down')),term=+g('term');
+const a={id:uid(),client:g('client'),phone:g('phone'),iin:g('iin'),income:n(g('income'))||'',job:g('job'),car:g('car'),price,down,term,date:today(),
+banks:BANKS.map(([name],i)=>({name,status:document.getElementById('n-b'+i).checked?'wait':'none',amount:price-down,down,term,rate:'',pay:'',promo:''}))};
+data.unshift(a);save();cur=0;tab='banks';filt='all';go('detail');toast('Заявка создана');
+});
+render();
+}
+</script>
+</body>
+</html>
